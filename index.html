@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文字数カウンタ</title>
+  <style>
+    /* ===== 見た目(CSS)===== */
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #222;
+      --accent: #3b6ef5;
+      --danger: #e5484d;
+      --border: #d9dee7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      background: var(--card);
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    h1 { margin: 0 0 16px; font-size: 1.4rem; }
+    textarea {
+      width: 100%;
+      height: 200px;
+      padding: 12px;
+      font-size: 1rem;
+      line-height: 1.6;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      resize: vertical;
+    }
+    textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .stat {
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat .label { font-size: 0.8rem; color: #667; }
+    .stat .value { font-size: 1.6rem; font-weight: bold; }
+    #remaining.over { color: var(--danger); }
+    button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    .note { margin-top: 12px; font-size: 0.8rem; color: #667; }
+  </style>
+</head>
+<body>
+  <!-- ===== 画面の中身(HTML)===== -->
+  <div class="container">
+    <h1>文字数カウンタ</h1>
+
+    <textarea id="input" placeholder="ここに文章を入力してください"></textarea>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">文字数</div>
+        <div class="value" id="total">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">空白・改行を除く</div>
+        <div class="value" id="noSpace">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">行数</div>
+        <div class="value" id="lines">0</div>
+      </div>
+      <div class="stat">
+        <div class="label"><span id="limitLabel">140</span>文字まで残り</div>
+        <div class="value" id="remaining">140</div>
+      </div>
+    </div>
+
+    <button id="clearBtn" type="button">クリア</button>
+    <p class="note">※ 残り文字数は単純な文字数で計算しています(Xの実際のカウント方式とは異なります)。</p>
+  </div>
+
+  <script>
+    // ===== 動き(JavaScript)=====
+
+    // 上限の文字数。ここを変えると残り文字数の基準が変わります
+    const LIMIT = 140;
+
+    // 画面の部品を取得
+    const input = document.getElementById("input");
+    const totalEl = document.getElementById("total");
+    const noSpaceEl = document.getElementById("noSpace");
+    const linesEl = document.getElementById("lines");
+    const remainingEl = document.getElementById("remaining");
+    const limitLabelEl = document.getElementById("limitLabel");
+    const clearBtn = document.getElementById("clearBtn");
+
+    limitLabelEl.textContent = LIMIT;
+
+    // 文字数を数える関数
+    // Array.from を使うと、絵文字なども1文字として数えられます
+    function countChars(text) {
+      return Array.from(text).length;
+    }
+
+    // 表示を更新する関数
+    function update() {
+      const text = input.value;
+
+      // 1. 文字数
+      const total = countChars(text);
+      totalEl.textContent = total;
+
+      // 2. 空白・改行を除いた文字数(\s は空白や改行を表します)
+      noSpaceEl.textContent = countChars(text.replace(/\s/g, ""));
+
+      // 3. 行数(未入力のときは0)
+      linesEl.textContent = text === "" ? 0 : text.split("\n").length;
+
+      // 4. 残り文字数(上限を超えたら赤く表示)
+      const remaining = LIMIT - total;
+      remainingEl.textContent = remaining;
+      remainingEl.classList.toggle("over", remaining < 0);
+    }
+
+    // 入力のたびに更新
+    input.addEventListener("input", update);
+
+    // クリアボタン
+    clearBtn.addEventListener("click", function () {
+      input.value = "";
+      update();
+      input.focus();
+    });
+
+    // 最初に1回表示を整える
+    update();
+  </script>
+</body>
+</html>
